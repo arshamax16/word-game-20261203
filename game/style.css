@@ -1,0 +1,55 @@
+/* Word Volcano 3D — HUD and overlay styles. Dark volcanic theme, big legible text. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #1a0f1e;
+  font-family: Arial, Helvetica, sans-serif; color: #fff3d6; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; }
+#hud button { pointer-events: auto; }
+.topbar { display: flex; gap: 18px; align-items: flex-start; padding: 14px 18px;
+  background: linear-gradient(rgba(20, 8, 10, 0.85), rgba(20, 8, 10, 0)); }
+.stat { display: flex; flex-direction: column; min-width: 90px; }
+.stat .label { font-size: 12px; letter-spacing: 2px; color: #ffb347; font-weight: bold; }
+.stat .value { font-size: 34px; font-weight: bold; line-height: 1.1; }
+.stat .combo { font-size: 14px; color: #ffd23f; font-weight: bold; min-height: 18px; }
+.stat.pressure { flex: 1; max-width: 420px; margin-left: auto; }
+.bar { height: 16px; background: #3a1c0d; border: 2px solid #7a3b12; border-radius: 8px; overflow: hidden; margin-top: 6px; }
+.fill { height: 100%; width: 18%; background: #ffb347; transition: width 0.3s; }
+.fill.hot { background: #ff3b1f; }
+
+.wordbar { margin-top: auto; display: flex; gap: 10px; align-items: center; justify-content: center; padding: 0 16px; }
+.current-word { min-width: 320px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 6px;
+  background: rgba(20, 8, 10, 0.8); border: 3px solid #ffb347; border-radius: 10px; padding: 8px 18px; }
+.current-word.empty { color: #b9a58a; font-size: 20px; letter-spacing: 2px; }
+.btn { font-size: 18px; font-weight: bold; padding: 12px 22px; border-radius: 10px; cursor: pointer;
+  border: 3px solid #7a3b12; background: #fff3d6; color: #3a1c0d; }
+.btn.primary { background: #ff6a2a; color: #fff; border-color: #ffd23f; }
+.btn.big { font-size: 22px; padding: 14px 34px; }
+.feedback { text-align: center; font-size: 19px; font-weight: bold; padding: 8px 16px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); }
+.feedback.good { color: #9dff6e; }
+.feedback.bad { color: #ff7a5c; }
+.found { text-align: center; font-size: 16px; padding: 4px 16px 6px; color: #ffe9b0;
+  background: rgba(20, 8, 10, 0.55); }
+.found #word-count { color: #ffb347; font-weight: bold; margin-right: 10px; }
+.hint { text-align: center; font-size: 14px; color: #d8c49a; padding: 0 16px 12px;
+  background: rgba(20, 8, 10, 0.55); }
+.linklike { background: none; border: none; color: #ffd23f; font-size: 14px; cursor: pointer; text-decoration: underline; padding: 0; }
+
+.overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(12, 5, 8, 0.55); padding: 20px; }
+.panel { max-width: 620px; width: 100%; background: rgba(28, 14, 12, 0.94); border: 3px solid #ff6a2a;
+  border-radius: 16px; padding: 26px 32px; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
+.panel h1 { margin: 0 0 4px; font-size: 40px; letter-spacing: 2px; color: #ffd23f; }
+.panel h2 { margin: 18px 0 6px; font-size: 20px; letter-spacing: 3px; color: #ffb347; }
+.tagline { margin: 0 0 8px; font-size: 17px; color: #ffe9b0; }
+.panel ol { text-align: left; font-size: 16px; line-height: 1.55; margin: 6px 0; padding-left: 24px; }
+.twist { font-size: 15px; line-height: 1.5; background: rgba(255, 106, 42, 0.15);
+  border-left: 4px solid #ff6a2a; padding: 10px 12px; text-align: left; }
+.controls { font-size: 15px; color: #d8c49a; }
+.results { display: flex; gap: 30px; justify-content: center; margin: 14px 0; }
+.result { display: flex; flex-direction: column; }
+.result .label { font-size: 13px; letter-spacing: 2px; color: #ffb347; font-weight: bold; }
+.big-value { font-size: 44px; font-weight: bold; color: #ffd23f; }
+.found-words { font-size: 16px; line-height: 1.5; }
