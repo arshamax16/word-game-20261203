@@ -1,8 +1,8 @@
 # 🌋 Word Volcano 3D
 
-[![Word Game](https://make.fun/badge/word-game-20261203.svg)](https://make.fun/bounty/word-game-20261203)
-[![Rank](https://make.fun/badge/word-game-20261203/arshamax16/word-game-20261203/rank.svg)](https://make.fun/bounty/word-game-20261203)
-[![Reward](https://make.fun/badge/word-game-20261203/arshamax16/word-game-20261203/reward.svg)](https://make.fun/bounty/word-game-20261203)
+[![Word Game](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![Rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/arshamax16/word-game-20261203/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![Reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/arshamax16/word-game-20261203/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
 A 3D word game people want to play. Letters erupt from a volcano and float around its crater rim — catch them, spell real English words, and calm the volcano before it blows.
 
