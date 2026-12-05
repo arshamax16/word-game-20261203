@@ -35,6 +35,7 @@
     this.banner = '';
     this.bannerKind = '';
     this.bannerAt = 0;
+    this.letterUsedAt = 0; // last time a typed letter was already used up
   }
 
   VolcanoGame.prototype.levelCfg = function () {
@@ -140,6 +141,12 @@
         return;
       }
     }
+    // No free tile with that letter: say so instead of silently skipping it
+    // (e.g. typing GOAT when G is already used in GOLD must not eat the G).
+    this.feedback = 'No free "' + letter + '" tile — that letter is already used or not on the board.';
+    this.feedbackGood = false;
+    this.letterUsedAt = Date.now();
+    this.render();
   };
 
   VolcanoGame.prototype.clearWord = function () {

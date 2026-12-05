@@ -205,7 +205,11 @@
     mesh.position.set((Math.random() - 0.5) * 1.2, 6.4, (Math.random() - 0.5) * 1.2);
     var slot = this.tiles.length;
     var angle = (slot / 14) * Math.PI * 2 - Math.PI / 2;
-    var target = new THREE.Vector3(Math.cos(angle) * 5.4, 7.6 + (slot % 3) * 0.55, Math.sin(angle) * 5.4);
+    // Two rings (near/far) + a taller stagger, so neighbours never share a
+    // screen position: consecutive tiles sit at different depths and heights
+    // instead of piling up on top of each other above the crater.
+    var radius = 5.4 + (slot % 2) * 1.7;
+    var target = new THREE.Vector3(Math.cos(angle) * radius, 7.7 + (slot % 3) * 0.85, Math.sin(angle) * radius);
     mesh.userData = { id: id, letter: letter, kind: kind, target: target, born: this.time, picked: false, baseY: target.y };
     mesh.lookAt(this.camera.position);
     this.scene.add(mesh);
@@ -237,11 +241,39 @@
   };
 
   VolcanoScene.prototype.pickTileAt = function (clientX, clientY, rect) {
+    // Aim at the letter you see: the tile whose projected centre is nearest
+    // the click wins when it is close. That also fixes clicks on a tile whose
+    // centre is covered by a neighbour floating in front of it (the raycast
+    // alone returns the covering tile, not the letter the player aimed at).
+    // Otherwise fall back to the raycast hit, then to any tile centre within
+    // a wider tolerance — forgiving of a few pixels of drift while the camera
+    // orbits and the tiles bob.
+    var near = this.nearestTileAt(clientX, clientY, rect, Math.max(28, rect.width * 0.03));
+    if (near !== null) return near;
     this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointer, this.camera);
     var hits = this.raycaster.intersectObjects(this.tiles, false);
-    return hits.length ? hits[0].object.userData.id : null;
+    if (hits.length) return hits[0].object.userData.id;
+    return this.nearestTileAt(clientX, clientY, rect, Math.max(48, rect.width * 0.055));
+  };
+
+  // Nearest tile centre to a screen point, within tol pixels. Null when
+  // nothing is near. (Tile centres are projected with the live camera, so
+  // this stays correct while the camera orbits.)
+  VolcanoScene.prototype.nearestTileAt = function (clientX, clientY, rect, tol) {
+    var best = null, bestD = tol * tol;
+    var v = new THREE.Vector3();
+    for (var i = 0; i < this.tiles.length; i++) {
+      v.copy(this.tiles[i].position).project(this.camera);
+      if (v.z > 1) continue;
+      var sx = (v.x * 0.5 + 0.5) * rect.width + rect.left;
+      var sy = (-v.y * 0.5 + 0.5) * rect.height + rect.top;
+      var dx = sx - clientX, dy = sy - clientY;
+      var d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = this.tiles[i].userData.id; }
+    }
+    return best;
   };
 
   VolcanoScene.prototype.setPressureGlow = function (pressure) {
@@ -291,8 +323,11 @@
       tile.position.x = u.target.x * ease + (1 - ease) * 0;
       tile.position.z = u.target.z * ease + (1 - ease) * 0;
       tile.position.y = 6.4 + (u.target.y - 6.4) * ease + Math.sin(t * 1.6 + i * 1.3) * 0.12 * k;
-      tile.rotation.y = Math.sin(t * 0.8 + i) * 0.25;
-      tile.rotation.x = Math.sin(t * 0.6 + i * 2.1) * 0.12;
+      // Billboard: the letter face always turns to the camera, so a tile is
+      // never edge-on or showing its mirrored back face. A tiny sway keeps
+      // the floating feel without hurting readability.
+      tile.lookAt(this.camera.position);
+      tile.rotateZ(Math.sin(t * 0.8 + i) * 0.05);
       if (u.picked) tile.position.y += 0.45;
     }
     // Embers rise and recycle.

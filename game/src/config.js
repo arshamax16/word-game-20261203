@@ -21,13 +21,13 @@ window.VOLCANO_CONFIG = {
   // Eruption surge: every ~25s a burst of fresh tiles rains down.
   surgeEveryMs: 25000,
   surgeTiles: 3,
-  surgePressure: 4,
+  surgePressure: 3,
   levels: [
     // target: cumulative score to clear the level.
     // bonusWord: spell a word this long for a bonus, once per level.
     { target: 250, eruptEveryMs: 1400, pressurePerSecond: 0.55, pressurePerEruption: 1.5, trayMax: 12, bonusWord: 5, bonusPoints: 100 },
-    { target: 600, eruptEveryMs: 1100, pressurePerSecond: 0.70, pressurePerEruption: 2.0, trayMax: 13, bonusWord: 6, bonusPoints: 150 },
-    { target: 1000, eruptEveryMs: 850, pressurePerSecond: 0.90, pressurePerEruption: 2.5, trayMax: 14, bonusWord: 7, bonusPoints: 200 },
+    { target: 600, eruptEveryMs: 1100, pressurePerSecond: 0.62, pressurePerEruption: 1.5, trayMax: 13, bonusWord: 6, bonusPoints: 150 },
+    { target: 1000, eruptEveryMs: 850, pressurePerSecond: 0.80, pressurePerEruption: 2.0, trayMax: 14, bonusWord: 7, bonusPoints: 200 },
   ],
   // Letter weights: vowels are common so words stay formable.
   letterBag:

@@ -38,6 +38,8 @@
       var word = g.currentWord();
       $('current-word').textContent = word || '— pick letters —';
       $('current-word').classList.toggle('empty', !word);
+      // Shake the word bar briefly when a typed letter was already used up.
+      $('current-word').classList.toggle('shake', Date.now() - g.letterUsedAt < 450);
       var pv = g.previewPoints();
       $('word-value').textContent = pv.points > 0
         ? '≈ ' + pv.points + ' pts' + (pv.doubled ? ' ×2 GOLD!' : '')

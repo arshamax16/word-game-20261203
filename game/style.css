@@ -72,6 +72,10 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
   background: rgba(20, 8, 10, 0.8); border: 2px solid #7a3b12; border-radius: 10px; padding: 10px 12px; }
 .word-value:empty { display: none; }
 
+/* Word-bar shake when a typed letter is already used up. */
+.current-word.shake { animation: word-shake 0.4s ease-out; border-color: #ff7a5c; }
+@keyframes word-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+
 /* Score pop on a good word. */
 @keyframes score-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .stat .value.pop { animation: score-pop 0.35s ease-out; display: inline-block; }
