@@ -4,23 +4,36 @@
 (function () {
   var TILE_SIZE = 1.15;
 
-  function letterTexture(letter, picked) {
+  // kind: 'normal' | 'double' (gold, doubles the word) | 'cool' (ice, cools extra).
+  function letterTexture(letter, picked, kind) {
     var c = document.createElement('canvas');
     c.width = 128;
     c.height = 128;
     var g = c.getContext('2d');
-    g.fillStyle = picked ? '#ffd23f' : '#fff3d6';
+    var bg = '#fff3d6', edge = '#7a3b12';
+    if (kind === 'double') { bg = '#ffd23f'; edge = '#8a5a00'; }
+    if (kind === 'cool') { bg = '#bfe8ff'; edge = '#1e5a8a'; }
+    g.fillStyle = picked ? '#ffd23f' : bg;
     g.beginPath();
     g.roundRect(6, 6, 116, 116, 22);
     g.fill();
     g.lineWidth = 6;
-    g.strokeStyle = picked ? '#b3541e' : '#7a3b12';
+    g.strokeStyle = picked ? '#b3541e' : edge;
     g.stroke();
     g.fillStyle = '#3a1c0d';
     g.font = 'bold 74px Arial, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(letter, 64, 70);
+    g.fillText(letter, 64, kind === 'normal' ? 70 : 62);
+    if (kind === 'double') {
+      g.font = 'bold 26px Arial, sans-serif';
+      g.fillStyle = '#8a5a00';
+      g.fillText('×2', 64, 108);
+    } else if (kind === 'cool') {
+      g.font = 'bold 26px Arial, sans-serif';
+      g.fillStyle = '#1e5a8a';
+      g.fillText('❄', 64, 108);
+    }
     var tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -61,7 +74,8 @@
     );
     ground.rotation.x = -Math.PI / 2;
     group.add(ground);
-    // Scattered rocks.
+    // Scattered rocks (kept so a new round can re-scatter them).
+    var rocks = [];
     var rockMat = new THREE.MeshStandardMaterial({ color: 0x3d2f24, roughness: 1, flatShading: true });
     var rng = mulberry(1234);
     for (var i = 0; i < 26; i++) {
@@ -71,9 +85,10 @@
       rock.position.set(Math.cos(a) * r, 0.25, Math.sin(a) * r);
       rock.rotation.set(rng() * 3, rng() * 3, rng() * 3);
       group.add(rock);
+      rocks.push(rock);
     }
     scene.add(group);
-    return { group: group, pool: pool, glow: poolGlow };
+    return { group: group, pool: pool, glow: poolGlow, rocks: rocks };
   }
 
   function mulberry(seed) {
@@ -124,7 +139,57 @@
     this.pointer = new THREE.Vector2();
     this.time = 0;
     this.eruptPulse = 0;
+    this.shakeAmt = 0;
+    // Eruption burst particles: one reusable Points cloud, refilled per burst.
+    this.burstCount = 160;
+    var bgeo = new THREE.BufferGeometry();
+    bgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.burstCount * 3), 3));
+    this.burstPoints = new THREE.Points(bgeo, new THREE.PointsMaterial({ color: 0xffc46b, size: 0.3, transparent: true, opacity: 0 }));
+    this.burstPoints.frustumCulled = false;
+    this.scene.add(this.burstPoints);
+    this.burstVel = new Float32Array(this.burstCount * 3);
+    this.burstLife = 0;
   }
+
+  // Re-scatter the rocks so no two rounds look the same.
+  VolcanoScene.prototype.reseed = function () {
+    for (var i = 0; i < this.volcano.rocks.length; i++) {
+      var rock = this.volcano.rocks[i];
+      var a = Math.random() * Math.PI * 2;
+      var r = 9 + Math.random() * 6;
+      rock.position.set(Math.cos(a) * r, 0.25, Math.sin(a) * r);
+      rock.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    }
+  };
+
+  // A spray of embers out of the crater, e.g. when a word lands.
+  VolcanoScene.prototype.burst = function (n) {
+    var pos = this.burstPoints.geometry.attributes.position;
+    for (var i = 0; i < this.burstCount; i++) {
+      var on = i < n;
+      var a = Math.random() * Math.PI * 2;
+      var sp = 3 + Math.random() * 7;
+      pos.setXYZ(i, (Math.random() - 0.5) * 1.5, 6.4, (Math.random() - 0.5) * 1.5);
+      this.burstVel[i * 3] = Math.cos(a) * sp * (on ? 1 : 0);
+      this.burstVel[i * 3 + 1] = 4 + Math.random() * 6 * (on ? 1 : 0);
+      this.burstVel[i * 3 + 2] = Math.sin(a) * sp * (on ? 1 : 0);
+    }
+    pos.needsUpdate = true;
+    this.burstLife = 1;
+    this.burstPoints.material.opacity = 1;
+    this.eruptPulse = Math.max(this.eruptPulse, 0.8);
+  };
+
+  VolcanoScene.prototype.shake = function (amount) {
+    this.shakeAmt = Math.max(this.shakeAmt, amount);
+  };
+
+  // Level-up celebration: big burst + lava flash.
+  VolcanoScene.prototype.celebrate = function () {
+    this.burst(120);
+    this.eruptPulse = 2;
+    this.shake(0.4);
+  };
 
   VolcanoScene.prototype.resize = function (w, h) {
     this.renderer.setSize(w, h, false);
@@ -132,15 +197,16 @@
     this.camera.updateProjectionMatrix();
   };
 
-  VolcanoScene.prototype.spawnTile = function (letter, id) {
-    var mat = new THREE.MeshStandardMaterial({ map: letterTexture(letter, false), roughness: 0.6 });
+  VolcanoScene.prototype.spawnTile = function (letter, id, kind) {
+    kind = kind || 'normal';
+    var mat = new THREE.MeshStandardMaterial({ map: letterTexture(letter, false, kind), roughness: 0.6 });
     var mesh = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE, TILE_SIZE, 0.28), mat);
     // Start inside the crater, fly out to a rim slot.
     mesh.position.set((Math.random() - 0.5) * 1.2, 6.4, (Math.random() - 0.5) * 1.2);
     var slot = this.tiles.length;
-    var angle = (slot / 12) * Math.PI * 2 - Math.PI / 2;
+    var angle = (slot / 14) * Math.PI * 2 - Math.PI / 2;
     var target = new THREE.Vector3(Math.cos(angle) * 5.4, 7.6 + (slot % 3) * 0.55, Math.sin(angle) * 5.4);
-    mesh.userData = { id: id, letter: letter, target: target, born: this.time, picked: false, baseY: target.y };
+    mesh.userData = { id: id, letter: letter, kind: kind, target: target, born: this.time, picked: false, baseY: target.y };
     mesh.lookAt(this.camera.position);
     this.scene.add(mesh);
     this.tiles.push(mesh);
@@ -163,7 +229,7 @@
       var t = this.tiles[i];
       if (t.userData.id === id) {
         t.userData.picked = picked;
-        t.material.map = letterTexture(t.userData.letter, picked);
+        t.material.map = letterTexture(t.userData.letter, picked, t.userData.kind);
         t.material.needsUpdate = true;
         return;
       }
@@ -188,12 +254,29 @@
   VolcanoScene.prototype.animate = function (dt) {
     this.time += dt;
     var t = this.time;
-    // Slow cinematic orbit.
+    // Slow cinematic orbit (+ shake while it lasts).
     var orbit = t * 0.05;
-    this.camera.position.x = Math.sin(orbit) * 15.5;
+    this.shakeAmt = Math.max(0, this.shakeAmt - dt * 1.2);
+    var shx = (Math.random() - 0.5) * this.shakeAmt * 0.7;
+    var shy = (Math.random() - 0.5) * this.shakeAmt * 0.5;
+    this.camera.position.x = Math.sin(orbit) * 15.5 + shx;
     this.camera.position.z = Math.cos(orbit) * 15.5;
-    this.camera.position.y = 10.5 + Math.sin(t * 0.3) * 0.4;
+    this.camera.position.y = 10.5 + Math.sin(t * 0.3) * 0.4 + shy;
     this.camera.lookAt(0, 4.4, 0);
+    // Burst particles fly out of the crater and fade.
+    if (this.burstLife > 0) {
+      this.burstLife = Math.max(0, this.burstLife - dt * 1.1);
+      var bp = this.burstPoints.geometry.attributes.position;
+      for (var bi = 0; bi < this.burstCount; bi++) {
+        bp.setXYZ(bi,
+          bp.getX(bi) + this.burstVel[bi * 3] * dt,
+          bp.getY(bi) + this.burstVel[bi * 3 + 1] * dt,
+          bp.getZ(bi) + this.burstVel[bi * 3 + 2] * dt);
+        this.burstVel[bi * 3 + 1] -= 9 * dt;
+      }
+      bp.needsUpdate = true;
+      this.burstPoints.material.opacity = this.burstLife;
+    }
     // Lava pulse.
     var pulse = 1 + Math.sin(t * 2.2) * 0.04 + this.eruptPulse * 0.12;
     this.volcano.pool.scale.set(pulse, pulse, 1);

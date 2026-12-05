@@ -52,4 +52,48 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .result { display: flex; flex-direction: column; }
 .result .label { font-size: 13px; letter-spacing: 2px; color: #ffb347; font-weight: bold; }
 .big-value { font-size: 44px; font-weight: bold; color: #ffd23f; }
+.stat .goal { font-size: 13px; color: #ffd23f; font-weight: bold; min-height: 18px; white-space: nowrap; }
+.gold { color: #ffd23f; font-weight: bold; }
+.ice { color: #9fdcff; font-weight: bold; }
+
+/* Center-screen celebration banner (combo, long word, level up, surge). */
+.banner { position: fixed; left: 50%; top: 34%; transform: translate(-50%, -50%);
+  font-size: 44px; font-weight: bold; letter-spacing: 1px; color: #ffd23f;
+  text-shadow: 0 3px 0 #7a3b12, 0 6px 18px rgba(0, 0, 0, 0.8); pointer-events: none;
+  animation: banner-pop 0.35s ease-out; z-index: 5; white-space: nowrap; }
+.banner.level { color: #9dff6e; font-size: 52px; }
+.banner.bad { color: #ff7a5c; }
+@keyframes banner-pop { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  60% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+/* Live value of the word being built. */
+.word-value { min-width: 110px; text-align: center; font-size: 18px; font-weight: bold; color: #ffd23f;
+  background: rgba(20, 8, 10, 0.8); border: 2px solid #7a3b12; border-radius: 10px; padding: 10px 12px; }
+.word-value:empty { display: none; }
+
+/* Score pop on a good word. */
+@keyframes score-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.stat .value.pop { animation: score-pop 0.35s ease-out; display: inline-block; }
+
+@media (max-width: 640px) {
+  .panel { padding: 18px 16px; }
+  .panel h1 { font-size: 28px; }
+  .panel ol { font-size: 14px; }
+  .topbar { gap: 10px; padding: 10px 12px; flex-wrap: wrap; }
+  .stat { min-width: 70px; }
+  .stat .value { font-size: 26px; }
+  .stat.pressure { max-width: none; flex-basis: 100%; order: 4; }
+  .current-word { min-width: 0; flex: 1; font-size: 24px; letter-spacing: 3px; padding: 6px 10px; }
+  .wordbar { flex-wrap: wrap; }
+  .word-value { min-width: 90px; font-size: 15px; }
+  .btn { font-size: 15px; padding: 10px 14px; }
+  .banner { font-size: 30px; }
+  .banner.level { font-size: 36px; }
+  .feedback { font-size: 16px; }
+  .found, .hint { font-size: 13px; }
+  .big-value { font-size: 32px; }
+  .results { gap: 16px; flex-wrap: wrap; }
+}
+
 .found-words { font-size: 16px; line-height: 1.5; }

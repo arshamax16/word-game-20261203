@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Word Volcano 3D — catch letters, spell words, calm the volcano</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,13 +14,16 @@
 <div id="hud" class="hidden">
   <div class="topbar">
     <div class="stat"><span class="label">SCORE</span><span id="score" class="value">0</span><span id="combo" class="combo"></span></div>
-    <div class="stat"><span class="label">TIME</span><span id="timer" class="value">90s</span></div>
+    <div class="stat"><span class="label">LEVEL</span><span id="level" class="value">1/3</span><span id="goal" class="goal"></span></div>
+    <div class="stat"><span class="label">TIME</span><span id="timer" class="value">60s</span></div>
     <div class="stat pressure"><span class="label">VOLCANO PRESSURE <span id="pressure-num">18%</span></span>
       <div class="bar"><div id="pressure-fill" class="fill"></div></div>
     </div>
   </div>
+  <div id="banner" class="banner hidden"></div>
   <div class="wordbar">
     <div id="current-word" class="current-word empty">— pick letters —</div>
+    <div id="word-value" class="word-value"></div>
     <button id="btn-submit" class="btn primary">SUBMIT ✓</button>
     <button id="btn-clear" class="btn">CLEAR</button>
   </div>
@@ -35,13 +39,15 @@
     <p class="tagline">Letters erupt from the crater. Catch them. Spell words. Calm the volcano.</p>
     <h2>HOW TO PLAY</h2>
     <ol>
-      <li><b>Letter tiles erupt</b> from the volcano and float around the crater rim.</li>
+      <li><b>3 levels, 60 seconds each.</b> Reach the score target to climb: <b>250 → 600 → 1000</b>. Clear level 3 and the volcano is <b>TAMED — you win!</b></li>
       <li><b>Click a tile</b> (or type its letter) to add it to your word. Click again to unpick it.</li>
       <li><b>SUBMIT</b> a real English word (3+ letters) to score <b>length² × 10</b> points and cool the volcano.</li>
-      <li><b>Fake words backfire:</b> pressure jumps +8 and your combo resets.</li>
-      <li><b>Pressure always rises.</b> At 100% the volcano erupts and the round ends. You have <b>90 seconds</b>.</li>
+      <li><b>Power tiles:</b> <span class="gold">✦ GOLD ×2</span> doubles a word's points, <span class="ice">❄ ICE</span> cools the volcano extra. Build your word around them!</li>
+      <li><b>Bonus word each level:</b> spell a 5-letter word on level 1 (6 on level 2, 7 on level 3) for <b>+100 / +150 / +200</b>.</li>
+      <li><b>Fake words backfire:</b> pressure jumps +8 and your combo resets. <b>Pressure always rises</b> — at 100% the volcano erupts and the run ends.</li>
+      <li><b>🌋 Eruption surges</b> rain fresh tiles down every ~25 seconds — new letters, but more pressure.</li>
     </ol>
-    <p class="twist"><b>The twist:</b> every good word eats its own letters — new letters erupt to replace them, so the board never repeats and long words are a gamble: spell VOLCANO for 490 points, or bank short safe words?</p>
+    <p class="twist"><b>The twist:</b> every good word eats its own letters — new letters erupt to replace them, so the board never repeats. Long words are a gamble: spell VOLCANO for 490 points, or bank short safe words? A GOLD tile makes the gamble pay double.</p>
     <p class="controls"><b>Controls:</b> mouse click on tiles · keyboard letters · ENTER submit · BACKSPACE clear</p>
     <button id="btn-start" class="btn primary big">▶ START ERUPTION</button>
   </div>
@@ -50,13 +56,15 @@
 <!-- End-of-round screen -->
 <div id="screen-end" class="overlay hidden">
   <div class="panel">
-    <h1>🌋 ROUND OVER</h1>
+    <h1 id="end-title">🌋 ROUND OVER</h1>
     <p id="end-reason" class="tagline">Time up! The round is over.</p>
     <div class="results">
       <div class="result"><span class="label">FINAL SCORE</span><span id="end-score" class="big-value">0</span></div>
+      <div class="result"><span class="label">LEVEL REACHED</span><span id="end-level" class="big-value">1/3</span></div>
       <div class="result"><span class="label">BEST WORD</span><span id="end-best" class="big-value">—</span></div>
     </div>
     <p class="found-words"><b>Words you found:</b> <span id="end-words">—</span></p>
+    <p class="found-words"><b>Bonus words:</b> <span id="end-objectives">0 / 3</span></p>
     <button id="btn-again" class="btn primary big">↻ PLAY AGAIN</button>
   </div>
 </div>
